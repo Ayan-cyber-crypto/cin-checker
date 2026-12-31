@@ -1,0 +1,3 @@
+# Files that must never go online
+.env
+__pycache__/

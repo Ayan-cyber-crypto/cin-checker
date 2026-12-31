@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN Checker tests</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Only this page needs these. Colours and fonts come from style.css. */
+    main { max-width: 1180px; margin: 0 auto; padding: 48px 24px 80px; }
+    #test-summary { margin: 24px 0 0; font-size: 1.75rem; font-weight: 700; }
+    #test-groups { columns: 2 420px; column-gap: 48px; margin-top: 32px; }
+    section { break-inside: avoid; margin-bottom: 28px; }
+    h2 { font-size: 1.25rem; }
+    ul { margin: 8px 0 0; padding: 0; list-style: none; }
+    li { padding: 3px 0 3px 1.4em; text-indent: -1.4em; overflow-wrap: anywhere; }
+    li.pass { color: var(--text); }
+    .pass { color: var(--good); }
+    .fail { color: var(--bad); font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>CIN Checker tests</h1>
+      <p>Each line below runs the real checking code and compares its answer with the one we expect.
+        <a href="index.html">Open the checker</a></p>
+    </header>
+    <p id="test-summary">The tests did not run. Press F12 and look for an error in the Console.</p>
+    <div id="test-groups"></div>
+  </main>
+
+  <script src="codes.js"></script>
+  <script src="validator.js"></script>
+  <script src="csv.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

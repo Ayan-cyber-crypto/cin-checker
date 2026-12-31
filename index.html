@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paste Indian company (CIN) and LLP (LLPIN) numbers to see if each one is valid and what it means.">
+  <title>CIN Checker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+
+    <!-- 1. What this page is -->
+    <header>
+      <h1>CIN Checker</h1>
+      <p>Paste company (CIN) and LLP (LLPIN) numbers to see if each one is valid and what it means.</p>
+    </header>
+
+    <!-- 2. Where the user pastes the list -->
+    <section class="input-area">
+      <label for="input">CINs and LLPINs, one per line</label>
+      <textarea id="input" rows="9" spellcheck="false" autocomplete="off" autocapitalize="characters"
+        aria-describedby="privacy"></textarea>
+
+      <div class="buttons">
+        <button id="check-button" type="button">Check numbers</button>
+        <button id="sample-button" type="button" class="secondary">Try a sample</button>
+        <button id="clear-button" type="button" class="secondary">Clear</button>
+      </div>
+      <p id="privacy" class="small">Your list stays in this browser. Nothing is uploaded.</p>
+    </section>
+
+    <!-- 3. Results. Hidden until there is something to show; app.js fills them in. -->
+    <section class="results" aria-label="Results">
+      <!-- role="status" makes screen readers announce the summary -->
+      <div id="summary" role="status"></div>
+      <p id="changed" class="changed" role="status"></p>
+
+      <div id="results" hidden>
+        <p class="small">
+          Valid means the number is correctly formed. It doesn't prove that the company exists or is active.
+          To confirm that, search the records at <a href="https://www.mca.gov.in" target="_blank" rel="noopener">mca.gov.in</a>.
+        </p>
+        <div class="toolbar">
+          <div id="filters" class="filters" role="group" aria-label="Show lines">
+            <!-- app.js writes the text of these buttons, with the number of lines -->
+            <button type="button" class="secondary" data-filter="all"></button>
+            <button type="button" class="secondary" data-filter="valid"></button>
+            <button type="button" class="secondary" data-filter="invalid"></button>
+            <button type="button" class="secondary" data-filter="warnings"></button>
+          </div>
+          <button id="download-button" type="button" class="secondary"></button>
+        </div>
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Line</th>
+              <th scope="col">Number</th>
+              <th scope="col">Result</th>
+              <th scope="col">Company or LLP</th>
+              <th scope="col">Listing</th>
+              <th scope="col">State</th>
+              <th scope="col">Year</th>
+              <th scope="col">Type</th>
+            </tr>
+          </thead>
+          <!-- app.js adds one <tbody> for each line -->
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. How to read a CIN. "--start" is how many characters come before the part,
+         so each part sits exactly under its place in the full number. -->
+    <section class="guide">
+      <h2>How to read a CIN</h2>
+      <p class="guide-number">L17110MH1973PLC019786</p>
+      <dl>
+        <div><dt style="--start: 0">L</dt><dd>Listed (U is unlisted)</dd></div>
+        <div><dt style="--start: 1">17110</dt><dd>Industry code</dd></div>
+        <div><dt style="--start: 6">MH</dt><dd>State: Maharashtra</dd></div>
+        <div><dt style="--start: 8">1973</dt><dd>Year of incorporation</dd></div>
+        <div><dt style="--start: 12">PLC</dt><dd>Type: public limited</dd></div>
+        <div><dt style="--start: 15">019786</dt><dd>Registration number</dd></div>
+      </dl>
+      <p>An LLPIN, such as <span class="number">AAA-1234</span>, is only a serial number. It doesn't contain a state, year or type.</p>
+    </section>
+
+    <!-- 5. Where to find the code -->
+    <footer>
+      <a href="https://github.com/Ayan-cyber-crypto/cin-checker">Source code</a>
+      <a href="tests.html">Tests</a>
+    </footer>
+
+  </main>
+
+  <!-- Loaded last, so the page above already exists when they run.
+       Order matters: codes.js first, because later files use its tables. -->
+  <script src="codes.js"></script>
+  <script src="validator.js"></script>
+  <script src="csv.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
