@@ -177,6 +177,31 @@ function splitCIN(text) {
   return pieces;
 }
 
+// Finds the characters of the wrong kind in one part, such as a letter among digits.
+// Returns their positions, counted from 0. "expected" is text like "5 digits".
+function wrongCharacters(piece, expected) {
+  const wrongKind = expected.endsWith("digits") ? /[A-Z]/ : /[0-9]/;
+  return [...piece].map((character, index) => (wrongKind.test(character) ? index : -1))
+    .filter((index) => index !== -1);
+}
+
+// Says what is wrong with one part. It names a wrong character, because
+// "should be 5 digits, but found 1711O" is baffling when O looks like 0.
+// "from" is where the part starts in the number, or null if we can't be sure.
+function describeShape(label, expected, piece, from) {
+  const wrong = wrongCharacters(piece, expected);
+  const rightLength = piece.length === parseInt(expected, 10);
+
+  if (rightLength && wrong.length > 0 && wrong.length <= 2) {
+    const names = wrong.map((index) => nameOf(piece[index]) + (from === null ? "" : ` at character ${from + index}`));
+    return `${label} should be ${expected}, but "${piece}" contains ${names.join(" and ")}.`;
+  }
+
+  const to = from + piece.length - 1;
+  const where = from === null ? "" : ` at ${from === to ? `character ${from}` : `characters ${from}-${to}`}`;
+  return `${label} should be ${expected}, but found "${piece}"${where}.`;
+}
+
 // Checks a cleaned CIN and explains it.
 // Returns { type, valid, errors, details }. Each error is { part, message }.
 // "currentYear" can be passed in by tests; normally it is this year.
@@ -214,10 +239,7 @@ function validateCIN(value, currentYear = new Date().getFullYear()) {
       addError(part.key, `${part.label} is missing; it should be ${part.expected}.`);
     } else if (!part.pattern.test(piece)) {
       // Positions are only true when the total length is right
-      const where = difference === 0
-        ? ` at ${part.from === part.to ? `character ${part.from}` : `characters ${part.from}-${part.to}`}`
-        : "";
-      addError(part.key, `${part.label} should be ${part.expected}, but found "${piece}"${where}.`);
+      addError(part.key, describeShape(part.label, part.expected, piece, difference === 0 ? part.from : null));
     } else {
       good[part.key] = piece;
     }
@@ -326,13 +348,13 @@ function validateLLPIN(value) {
   if (first === "") {
     addError("letters", "First part is missing; it should be 3 letters.");
   } else if (!/^[A-Z]{3}$/.test(first)) {
-    addError("letters", `First part should be 3 letters, but found "${first}".`);
+    addError("letters", describeShape("First part", "3 letters", first, null));
   }
 
   if (second === "") {
     addError("digits", "Second part is missing; it should be 4 digits.");
   } else if (!/^[0-9]{4}$/.test(second)) {
-    addError("digits", `Second part should be 4 digits, but found "${second}".`);
+    addError("digits", describeShape("Second part", "4 digits", second, null));
   }
 
   return { type: "LLPIN", valid: errors.length === 0, errors, details };
@@ -575,5 +597,5 @@ function checkText(text) {
 // Lets our tests load this file in Node.js. Browsers skip this part.
 if (typeof module !== "undefined") {
   Object.assign(globalThis, require("./codes.js")); // the browser gets these from its own <script> tag
-  module.exports = { cleanLine, cleanInput, detectType, validateCIN, validateLLPIN, checkEntry, checkText };
+  module.exports = { cleanLine, cleanInput, detectType, wrongCharacters, validateCIN, validateLLPIN, checkEntry, checkText };
 }

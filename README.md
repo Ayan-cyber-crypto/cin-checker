@@ -1,5 +1,7 @@
 # CIN Checker
 
+**Live page: [cin-checker-xi-tawny.vercel.app](https://cin-checker-xi-tawny.vercel.app)** ([tests](https://cin-checker-xi-tawny.vercel.app/tests.html))
+
 Paste a list of Indian company and LLP numbers, one per line, and see what each one means.
 
 - **CIN** (Corporate Identity Number): 21 characters, given to every company, for example `L17110MH1973PLC019786`
@@ -18,7 +20,7 @@ It also gives hints ("Did you mean ...?"), warns about duplicates and unusual co
 
 ## Run it
 
-There is nothing to install. Download the files and open `index.html` in a browser.
+Use the live page, or run it on your own computer. There is nothing to install: download the files and open `index.html` in a browser.
 
 The page is plain HTML, CSS and JavaScript. It has no server, and the pasted list never leaves the browser.
 
@@ -26,7 +28,7 @@ The page is plain HTML, CSS and JavaScript. It has no server, and the pasted lis
 
 Open `tests.html` in a browser, or run `node tests.js`.
 
-There are 67 tests. One checks every combination of listing letter, state code and company type. Another damages 20,000 correct numbers at random and compares each answer with a separate definition of a correct number.
+There are 70 tests. One checks every combination of listing letter, state code and company type. Another damages 20,000 correct numbers at random and compares each answer with a separate definition of a correct number.
 
 ## How a CIN is read
 

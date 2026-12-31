@@ -80,6 +80,17 @@ group("Broken CINs: the right part is blamed");
     ["listing", "state", "year", "companyType", "registration"]);
 }
 
+group("The wrong character is named");
+{
+  const firstError = (text) => checkLine(text).errors[0].message;
+  test("Letter O among the digits of a CIN", firstError("L1711OMH1973PLC019786"),
+    'Industry code should be 5 digits, but "1711O" contains the letter "O" at character 6.');
+  test("Digit 0 among the letters of a CIN", firstError("L17110M01973PLC019786"),
+    'State code should be 2 letters, but "M0" contains the digit "0" at character 8.');
+  test("Letter O in an LLPIN", firstError("AAA-12O4"),
+    'Second part should be 4 digits, but "12O4" contains the letter "O".');
+}
+
 group("Broken CINs: something is missing or extra");
 test("One digit missing from the industry code", errorParts("L1711MH1973PLC019786"), ["length", "industry"]);
 test("One digit too many at the end", errorParts("L17110MH1973PLC0197866"), ["length", "registration"]);

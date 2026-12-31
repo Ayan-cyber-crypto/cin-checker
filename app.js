@@ -69,6 +69,18 @@ function makeMessage(className, text) {
 
 // ---------- DRAWING ONE RESULT ----------
 
+// Marks a bad part, and marks the exact character if only one or two are wrong
+function makeBadPiece(text, expected) {
+  const piece = makeElement("span", "piece bad");
+  const wrong = wrongCharacters(text, expected);
+
+  [...text].forEach((character, index) => {
+    const isCulprit = wrong.length <= 2 && wrong.includes(index);
+    piece.append(isCulprit ? makeElement("span", "culprit", character) : character);
+  });
+  return piece;
+}
+
 // Fills the Number cell. A CIN is shown in its six parts, with the bad ones marked.
 function drawNumber(cell, result) {
   const isPlainCIN = result.type === "CIN"
@@ -91,8 +103,10 @@ function drawNumber(cell, result) {
       const slot = makeElement("span", "piece missing");
       slot.style.width = `${part.to - part.from + 1}ch`;
       cell.append(slot);
+    } else if (badParts.includes(part.key)) {
+      cell.append(makeBadPiece(text, part.expected));
     } else {
-      cell.append(makeElement("span", badParts.includes(part.key) ? "piece bad" : "piece", text));
+      cell.append(makeElement("span", "piece", text));
     }
   });
 }

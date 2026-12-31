@@ -360,6 +360,13 @@ tbody {
   text-underline-offset: 4px;
 }
 
+/* The exact wrong character inside a bad part */
+.culprit {
+  padding: 1px 2px;
+  background: var(--bad);
+  color: #ffffff;
+}
+
 /* An empty slot where a part is missing */
 .piece.missing {
   display: inline-block;
