@@ -1,12 +1,12 @@
 // codes.js: the lookup tables.
-// This file only holds facts. The checking rules go in validator.js.
+// This file only holds facts. The checking rules are in the other files in this folder.
 //
 // MCA has not published an official CIN specification, so these lists come
 // from published guides and from CINs seen on real companies.
 
 
 // Character 1 of a CIN
-const LISTING_CODES = {
+export const LISTING_CODES = {
   L: "Listed",
   U: "Unlisted",
 };
@@ -15,7 +15,7 @@ const LISTING_CODES = {
 // Characters 7-8 of a CIN.
 // These name the Registrar of Companies (ROC) office, which is why some
 // states have more than one code. "note" is only there when it adds something.
-const STATE_CODES = {
+export const STATE_CODES = {
   // --- One code for the state or union territory ---
   AN: { state: "Andaman and Nicobar Islands" },
   AP: { state: "Andhra Pradesh" },
@@ -74,7 +74,7 @@ const STATE_CODES = {
 
 // Codes people type because they are used elsewhere (GST, vehicle plates),
 // with the code that CINs use for the same place. Used only for hints.
-const STATE_MIXUPS = {
+export const STATE_MIXUPS = {
   CG: "CT", // Chhattisgarh
   UK: "UT", // Uttarakhand
   UA: "UT", // Uttarakhand, when it was called Uttaranchal
@@ -84,7 +84,7 @@ const STATE_MIXUPS = {
 
 // Characters 13-15 of a CIN.
 // isPrivate marks private companies, which can't sell shares on a stock exchange.
-const COMPANY_TYPES = {
+export const COMPANY_TYPES = {
   PTC: { name: "Private limited company", isPrivate: true },
   PLC: { name: "Public limited company" },
   OPC: { name: "One-person company", isPrivate: true },
@@ -101,9 +101,3 @@ const COMPANY_TYPES = {
   ULL: { name: "Public company with unlimited liability" },
   ULT: { name: "Private company with unlimited liability", isPrivate: true },
 };
-
-
-// Lets our tests load this file in Node.js. Browsers skip this part.
-if (typeof module !== "undefined") {
-  module.exports = { LISTING_CODES, STATE_CODES, STATE_MIXUPS, COMPANY_TYPES };
-}

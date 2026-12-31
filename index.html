@@ -1,104 +1,130 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Paste Indian company (CIN) and LLP (LLPIN) numbers to see if each one is valid and what it means.">
-  <title>CIN Checker</title>
+  <title>CIN Checker: check a list of CINs and LLPINs</title>
+  <meta name="description" content="Paste a list of Indian CINs and LLPINs. See which are valid, exactly what is wrong with the others, and what each one means.">
+  <meta name="theme-color" content="#f8f2fa">
+  <meta property="og:title" content="CIN Checker">
+  <meta property="og:description" content="Check a list of CINs and LLPINs. See what is wrong and what each one means.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/page/app.js"></script>
+  <script defer src="src/page/file-notice.js"></script>
 </head>
 <body>
-  <main class="page">
+  <header class="top-bar">
+    <div class="wrap">
+      <a class="name" href="./">CIN Checker</a>
+      <nav aria-label="Main">
+        <a href="#guide">How to read a CIN</a>
+      </nav>
+    </div>
+  </header>
 
-    <!-- 1. What this page is -->
-    <header>
-      <h1>CIN Checker</h1>
-      <p>Paste company (CIN) and LLP (LLPIN) numbers to see if each one is valid and what it means.</p>
-    </header>
+  <main>
+    <!-- 1. Paste the list -->
+    <section class="tool">
+      <div class="wrap columns">
+        <div>
+          <h1>Check a list of CINs and LLPINs</h1>
+          <p class="intro">See which numbers are valid, exactly what is wrong with the others, and what each one means.</p>
 
-    <!-- 2. Where the user pastes the list -->
-    <section class="input-area">
-      <label for="input">CINs and LLPINs, one per line</label>
-      <textarea id="input" rows="9" spellcheck="false" autocomplete="off" autocapitalize="characters"
-        aria-describedby="privacy"></textarea>
+          <div class="paste-box">
+            <div class="paste-top">
+              <label for="input">One number on each line</label>
+              <span id="line-count"></span>
+            </div>
+            <textarea id="input" rows="7" spellcheck="false" autocomplete="off" autocapitalize="characters"
+              placeholder="L17110MH1973PLC019786&#10;AAA-1234" aria-describedby="input-problem privacy"></textarea>
+          </div>
+          <p id="input-problem" class="problem" role="alert"></p>
 
-      <div class="buttons">
-        <button id="check-button" type="button">Check numbers</button>
-        <button id="sample-button" type="button" class="secondary">Try a sample</button>
-        <button id="clear-button" type="button" class="secondary">Clear</button>
+          <div class="buttons">
+            <button id="check-button" type="button">Check numbers</button>
+            <button id="sample-button" type="button" class="secondary">Try a sample</button>
+            <button id="clear-button" type="button" class="secondary">Clear</button>
+          </div>
+          <p id="privacy" class="small">Your list stays in this browser. Nothing is uploaded.</p>
+        </div>
+
+        <!-- "--start" is how many characters come before the part,
+             so each part sits exactly under its place in the full number -->
+        <aside id="guide" class="guide">
+          <h2>How to read a CIN</h2>
+          <p class="guide-number">L17110MH1973PLC019786</p>
+          <dl>
+            <div><dt style="--start: 0">L</dt><dd>Listed (U is unlisted)</dd></div>
+            <div><dt style="--start: 1">17110</dt><dd>Industry code</dd></div>
+            <div><dt style="--start: 6">MH</dt><dd>State: Maharashtra</dd></div>
+            <div><dt style="--start: 8">1973</dt><dd>Year of incorporation</dd></div>
+            <div><dt style="--start: 12">PLC</dt><dd>Type: public limited</dd></div>
+            <div><dt style="--start: 15">019786</dt><dd>Registration number</dd></div>
+          </dl>
+          <p>An LLPIN, such as <span class="number">AAA-1234</span>, is only a serial number. It has no state, year or type inside it.</p>
+        </aside>
       </div>
-      <p id="privacy" class="small">Your list stays in this browser. Nothing is uploaded.</p>
     </section>
 
-    <!-- 3. Results. Hidden until there is something to show; app.js fills them in. -->
-    <section class="results" aria-label="Results">
-      <!-- role="status" makes screen readers announce the summary -->
-      <div id="summary" role="status"></div>
-      <p id="changed" class="changed" role="status"></p>
+    <!-- 2. Results. Hidden until there is something to show; app.js fills them in. -->
+    <section id="results" class="wrap results" aria-labelledby="outcome" hidden>
+      <h2 id="outcome" tabindex="-1"></h2>
+      <p id="status" class="status" role="status" tabindex="-1"></p>
+      <p id="names-tip" class="tip" hidden>
+        None of these lines look like a CIN or LLPIN. If you pasted company names, look for the CIN on the company's
+        letterhead or bills, or search the name on <a href="https://www.filesure.in" target="_blank" rel="noopener">filesure.in</a>.
+      </p>
+      <p class="small">
+        Valid means the number is correctly formed. It doesn't prove that the company exists or is active.
+        To confirm that, search the number at <a href="https://www.mca.gov.in" target="_blank" rel="noopener">mca.gov.in</a>.
+      </p>
 
-      <div id="results" hidden>
-        <p class="small">
-          Valid means the number is correctly formed. It doesn't prove that the company exists or is active.
-          To confirm that, search the records at <a href="https://www.mca.gov.in" target="_blank" rel="noopener">mca.gov.in</a>.
-        </p>
-        <div class="toolbar">
-          <div id="filters" class="filters" role="group" aria-label="Show lines">
-            <!-- app.js writes the text of these buttons, with the number of lines -->
-            <button type="button" class="secondary" data-filter="all"></button>
-            <button type="button" class="secondary" data-filter="valid"></button>
-            <button type="button" class="secondary" data-filter="invalid"></button>
-            <button type="button" class="secondary" data-filter="warnings"></button>
-          </div>
+      <div class="toolbar">
+        <!-- app.js writes the text of these buttons, with the number of lines -->
+        <div id="filters" class="filters" role="group" aria-label="Show lines">
+          <button type="button" data-filter="all"></button>
+          <button type="button" data-filter="invalid"></button>
+          <button type="button" data-filter="warnings"></button>
+          <button type="button" data-filter="valid"></button>
+        </div>
+        <div class="toolbar-actions">
+          <button id="order-button" type="button" class="link"></button>
           <button id="download-button" type="button" class="secondary"></button>
         </div>
-        <table id="results-table">
-          <thead>
-            <tr>
-              <th scope="col">Line</th>
-              <th scope="col">Number</th>
-              <th scope="col">Result</th>
-              <th scope="col">Company or LLP</th>
-              <th scope="col">Listing</th>
-              <th scope="col">State</th>
-              <th scope="col">Year</th>
-              <th scope="col">Type</th>
-            </tr>
-          </thead>
-          <!-- app.js adds one <tbody> for each line -->
-        </table>
+      </div>
+
+      <table id="results-table">
+        <thead>
+          <tr>
+            <th scope="col">Line</th>
+            <th scope="col">Number</th>
+            <th scope="col">Result</th>
+            <th scope="col">Company or LLP</th>
+            <th scope="col">Listing</th>
+            <th scope="col">State</th>
+            <th scope="col">Year</th>
+            <th scope="col">Type</th>
+          </tr>
+        </thead>
+        <!-- app.js adds one <tbody> for each line -->
+      </table>
+
+      <div id="more" class="more" hidden>
+        <span id="more-text"></span>
+        <button id="more-button" type="button" class="secondary"></button>
       </div>
     </section>
 
-    <!-- 4. How to read a CIN. "--start" is how many characters come before the part,
-         so each part sits exactly under its place in the full number. -->
-    <section class="guide">
-      <h2>How to read a CIN</h2>
-      <p class="guide-number">L17110MH1973PLC019786</p>
-      <dl>
-        <div><dt style="--start: 0">L</dt><dd>Listed (U is unlisted)</dd></div>
-        <div><dt style="--start: 1">17110</dt><dd>Industry code</dd></div>
-        <div><dt style="--start: 6">MH</dt><dd>State: Maharashtra</dd></div>
-        <div><dt style="--start: 8">1973</dt><dd>Year of incorporation</dd></div>
-        <div><dt style="--start: 12">PLC</dt><dd>Type: public limited</dd></div>
-        <div><dt style="--start: 15">019786</dt><dd>Registration number</dd></div>
-      </dl>
-      <p>An LLPIN, such as <span class="number">AAA-1234</span>, is only a serial number. It doesn't contain a state, year or type.</p>
-    </section>
-
-    <!-- 5. Where to find the code -->
-    <footer>
-      <a href="https://github.com/Ayan-cyber-crypto/cin-checker">Source code</a>
-      <a href="tests.html">Tests</a>
-    </footer>
-
+    <noscript><p class="wrap">This page needs JavaScript to check your numbers.</p></noscript>
   </main>
 
-  <!-- Loaded last, so the page above already exists when they run.
-       Order matters: codes.js first, because later files use its tables. -->
-  <script src="codes.js"></script>
-  <script src="validator.js"></script>
-  <script src="csv.js"></script>
-  <script src="app.js"></script>
+  <footer class="bottom-bar">
+    <div class="wrap">
+      <p>Made by Ayan Bera as a project for FileSure. Not an official FileSure page.</p>
+      <p><a href="https://github.com/Ayan-cyber-crypto/cin-checker">Source code</a> <a href="tests.html">Tests</a></p>
+    </div>
+  </footer>
 </body>
 </html>

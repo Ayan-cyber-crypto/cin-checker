@@ -1,10 +1,10 @@
-// tests.js: checks that the checker works.
-// Two ways to run it: open tests.html in a browser, or run "node tests.js".
+// tests.js: checks that the rules work.
+// Two ways to run it: open tests.html in a browser, or run "npm test".
 
-if (typeof module !== "undefined") {
-  // The browser gets these from the <script> tags in tests.html
-  Object.assign(globalThis, require("./validator.js"), require("./csv.js"));
-}
+import { LISTING_CODES, STATE_CODES, COMPANY_TYPES } from "../src/rules/codes.js";
+import { checkText } from "../src/rules/check.js";
+import { csvCell, makeCSV } from "../src/page/csv.js";
+import { selectResults } from "../src/page/select.js";
 
 
 // ---------- A TINY TEST TOOL ----------
@@ -147,6 +147,32 @@ test("A warning does not make a number invalid", checkLine("L17110MH1973PTC01978
 test("CINs that differ only in the type", warningParts("U17110MH1973PLC019786\nU17110MH1973PTC019786"), [[], ["similar"]]);
 test("Different companies get no warning", warningParts("U17110MH1973PLC019786\nU17110MH1973PLC019787"), [[], []]);
 test("Registration number of all zeros", warningParts("U17110MH1973PLC000000"), [["registration"]]);
+
+group("One-click fixes");
+{
+  const fixFor = (text) => checkLine(text).fix;
+  test("Missing hyphen", fixFor("AAA1234"), "AAA-1234");
+  test("Letter O in place of zero", fixFor("L1711OMH1973PLC019786"), "L17110MH1973PLC019786");
+  test("Extra text on the line", fixFor("CIN: L17110MH1973PLC019786"), "L17110MH1973PLC019786");
+  test("Wrong code for a state", fixFor("U17110CG2015PTC019786"), "U17110CT2015PTC019786");
+  test("No fix if there is a second problem", fixFor("U17110CG2099PTC019786"), null);
+  test("No fix if a digit is missing", fixFor("L1711MH1973PLC019786"), null);
+  test("No fix for two numbers on one line", fixFor("AAA-1234, AAB-1234"), null);
+  test("Nothing to fix on a valid line", fixFor("AAA-1234"), null);
+}
+
+group("Filters and order");
+{
+  // Line 1 valid, 2 invalid, 3 valid with a warning, 4 invalid
+  const results = checkText("AAA-1234\nAAA1234\nAAA-1234\nhello");
+  const lines = (filter, problemsFirst) => selectResults(results, filter, problemsFirst).map((result) => result.lineNumber);
+  test("Problems first: invalid, then warnings, then valid", lines("all", true), [2, 4, 3, 1]);
+  test("Pasted order", lines("all", false), [1, 2, 3, 4]);
+  test("Only invalid", lines("invalid", true), [2, 4]);
+  test("Only warnings", lines("warnings", true), [3]);
+  test("Only valid", lines("valid", false), [1, 3]);
+  test("Sorting does not change the original list", results.map((result) => result.lineNumber), [1, 2, 3, 4]);
+}
 
 group("CSV file");
 test("Commas and quotes are kept safe", csvCell('a "b", c'), '"a ""b"", c"');

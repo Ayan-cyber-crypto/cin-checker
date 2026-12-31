@@ -18,7 +18,7 @@ const CSV_COLUMNS = [
 ];
 
 // Makes one value safe to put in a CSV file
-function csvCell(value) {
+export function csvCell(value) {
   let text = value === null ? "" : String(value);
 
   // Excel runs text that starts with = + - or @ as a formula. Someone could paste
@@ -32,15 +32,9 @@ function csvCell(value) {
 }
 
 // Returns the whole file as one piece of text
-function makeCSV(results) {
+export function makeCSV(results) {
   const headings = CSV_COLUMNS.map((column) => csvCell(column.heading));
   const rows = results.map((result) => CSV_COLUMNS.map((column) => csvCell(column.get(result))));
 
   return [headings, ...rows].map((row) => row.join(",")).join("\r\n");
-}
-
-
-// Lets our tests load this file in Node.js. Browsers skip this part.
-if (typeof module !== "undefined") {
-  module.exports = { csvCell, makeCSV };
 }
